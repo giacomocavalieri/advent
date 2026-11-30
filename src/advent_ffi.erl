@@ -20,5 +20,4 @@ error_message(ErrorMap) ->
         #{gleam_error := panic, message := Message} -> {ok, Message};
         #{gleam_error := todo, message := Message} -> {ok, Message};
         _ -> {error, nil}
-    end;
-error_message(_) -> {error, nil}.
+    end.
