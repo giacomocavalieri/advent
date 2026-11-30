@@ -71,7 +71,7 @@ pub type Day(input, output_a, output_b) {
 pub opaque type Year {
   Year(
     year: Int,
-    days: Dict(Int, fn() -> Report),
+    days: Dict(Int, fn(InputMode, TimeMode, Int) -> Report),
     time_mode: TimeMode,
     run_mode: RunMode,
     pad_up_to_days: Int,
@@ -108,8 +108,7 @@ pub fn year(year: Int) -> Year {
   )
 }
 
-/// All the days added after this is applied to the runner will also include
-/// timing informations in their output.
+/// All days will also include timing informations in their output.
 ///
 /// The timings take the average of non-outlier measurements and include the
 /// time it takes to run the parsing function as well.
@@ -118,8 +117,8 @@ pub fn timed(year: Year) -> Year {
   Year(..year, time_mode: DoTimings)
 }
 
-/// All the days added after this is applied to the runner will be timed out
-/// after the given seconds.
+/// All the days in the year will be timed out after the given number of
+/// seconds.
 ///
 /// By default a timeout happens after 5 seconds. This can be handy if a year
 /// has days that require more to complete.
@@ -135,8 +134,8 @@ pub fn sequential(year: Year) -> Year {
   Year(..year, run_mode: Sequential)
 }
 
-/// For all the days added after this option is applied, the runner will try
-/// downloading their input if it cannot be found at the expected path.
+/// The runner will try downloading this year's days' input if it cannot be
+/// found at the expected path.
 ///
 pub fn download_missing_days(year: Year, session_cookie: String) -> Year {
   Year(..year, input_mode: TryDownloading(session_cookie:))
@@ -149,15 +148,15 @@ pub fn add_day(year: Year, day: Day(_, _, _)) -> Year {
   let Year(
     year: year_number,
     days:,
-    time_mode:,
-    input_mode:,
+    time_mode: _,
+    input_mode: _,
     run_mode: _,
     pad_up_to_days: _,
-    timeout_seconds:,
+    timeout_seconds: _,
   ) = year
 
   let days =
-    dict.insert(days, day.day, fn() {
+    dict.insert(days, day.day, fn(input_mode, time_mode, timeout_seconds) {
       case get_input(input_mode, year_number, day.day, today()) {
         Error(report) -> report
         Ok(input) -> run_day(input, time_mode, timeout_seconds, day)
@@ -211,11 +210,22 @@ pub fn run(year: Year) -> Nil {
 }
 
 fn days_runner(reporter: Subject(Report), year: Year) -> Nil {
-  dict.each(year.days, fn(_day, run_day) {
-    case year.run_mode {
-      Sequential -> process.send(reporter, run_day())
+  let Year(time_mode:, run_mode:, input_mode:, timeout_seconds:, days:, ..) =
+    year
+
+  dict.each(days, fn(_day, run_day) {
+    case run_mode {
+      Sequential ->
+        process.send(reporter, run_day(input_mode, time_mode, timeout_seconds))
       Parallel -> {
-        let _ = process.spawn(fn() { process.send(reporter, run_day()) })
+        let _ =
+          process.spawn(fn() {
+            process.send(
+              reporter,
+              run_day(input_mode, time_mode, timeout_seconds),
+            )
+          })
+
         Nil
       }
     }
@@ -495,9 +505,11 @@ const panic_default_message = "`panic` expression evaluated."
 
 const assert_default_message = "Assertion failed."
 
-const let_assert_default_message = "Pattern match failed, no pattern matched the value."
+const let_assert_default_message =
+  "Pattern match failed, no pattern matched the value."
 
-const todo_default_message = "`todo` expression evaluated. This code has not yet been implemented."
+const todo_default_message =
+  "`todo` expression evaluated. This code has not yet been implemented."
 
 fn outcome_to_detail(
   outcome: Outcome,

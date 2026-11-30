@@ -54,7 +54,11 @@ fn do_timed(fun: fn() -> a) -> #(a, Timing) {
   )
 }
 
-fn standard_deviation(times: List(Float), average: Float, samples: Int) -> Float {
+fn standard_deviation(
+  times: List(Float),
+  average: Float,
+  samples: Int,
+) -> Float {
   let deviations =
     list.fold(over: times, from: 0.0, with: fn(acc, time) {
       let deviation_from_mean = time -. average
@@ -89,7 +93,6 @@ fn timed_loop(
 /// In particular this method is described in Chapter 3 on page 11
 /// "Outlier Labelling" as a "Modified Z Score".
 ///
-@internal
 pub fn is_outlier(time: Int, times: List(Int)) -> Bool {
   case modified_z_score(time, times) {
     Ok(modified_z_score) -> float.absolute_value(modified_z_score) >. 3.5
@@ -116,7 +119,6 @@ fn modified_z_score(time: Int, times: List(Int)) -> Result(Float, Nil) {
   }
 }
 
-@internal
 pub fn sample_median(list: List(Float)) -> Result(Float, Nil) {
   let list = list.sort(list, float.compare)
   let length = list.length(list)
@@ -163,7 +165,7 @@ pub fn from_us_with_unit(us: Int, unit: DisplayUnit) {
   }
 }
 
-pub fn unit_to_string(unit: DisplayUnit) {
+pub fn unit_to_string(unit: DisplayUnit) -> String {
   case unit {
     Ms -> "ms"
     Us -> "μs"
