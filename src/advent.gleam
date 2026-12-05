@@ -560,7 +560,7 @@ fn pretty_elapsed_time(
   max_digits: Option(#(Int, Int)),
 ) -> String {
   let Timing(elapsed_us:, standard_deviation_us:) = outcome
-  let elapsed = timer.from_us(elapsed_us)
+  let elapsed = timer.from_us_with_unit(elapsed_us, timer.Ms)
   let deviation = timer.from_us_with_unit(standard_deviation_us, elapsed.unit)
 
   let deviation = case deviation.units, deviation.decimals {
