@@ -161,7 +161,7 @@ pub fn from_us(us: Int) -> DisplayTime {
 pub fn from_us_with_unit(us: Int, unit: DisplayUnit) {
   case unit {
     Ms -> DisplayTime(unit: Ms, units: us / 1000, decimals: us % 1000)
-    Us -> DisplayTime(unit: Us, units: us, decimals: us)
+    Us -> DisplayTime(unit: Us, units: us, decimals: 0)
   }
 }
 

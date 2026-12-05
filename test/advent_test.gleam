@@ -17,3 +17,17 @@ pub fn middle_test() {
   assert timer.sample_median([1.0, 2.0, 3.0]) == Ok(2.0)
   assert timer.sample_median([1.0, 2.0, 3.0, 4.0]) == Ok(2.5)
 }
+
+pub fn timer_conversion_test() {
+  assert timer.from_us_with_unit(1000, timer.Us)
+    == timer.DisplayTime(unit: timer.Us, units: 1000, decimals: 0)
+
+  assert timer.from_us_with_unit(100, timer.Us)
+    == timer.DisplayTime(unit: timer.Us, units: 100, decimals: 0)
+
+  assert timer.from_us_with_unit(1000, timer.Ms)
+    == timer.DisplayTime(unit: timer.Ms, units: 1, decimals: 0)
+
+  assert timer.from_us_with_unit(1200, timer.Ms)
+    == timer.DisplayTime(unit: timer.Ms, units: 1, decimals: 200)
+}
