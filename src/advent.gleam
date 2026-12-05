@@ -580,7 +580,7 @@ fn pretty_elapsed_time(
   )
   <> "."
   <> string.pad_end(
-    int.to_string(elapsed.decimals),
+    string.pad_start(int.to_string(elapsed.decimals), to: 3, with: "0"),
     to: max_decimals_digits,
     with: "0",
   )
